@@ -92,6 +92,11 @@ class MainActivity : Activity(), SensorEventListener {
         }
         button("أرسل للجميع", purple, Color.WHITE) { sendOffers() }
         button("إفراغ المجموعة", Color.TRANSPARENT, purple) { group.clear(); showGroup() }
+        button("عن التطبيق", Color.TRANSPARENT, purple) {
+            AlertDialog.Builder(this).setTitle("عن التطبيق")
+                .setMessage("Nini Tap\nالمطور: Abu Almulla\nواتساب: \u200E+249922008009\nالبريد: abualmullasudan@gmail.com")
+                .setPositiveButton("إغلاق", null).show()
+        }
         setContentView(ScrollView(this).apply { isFillViewport = true; addView(box) })
         showGroup()
 
@@ -230,32 +235,4 @@ class MainActivity : Activity(), SensorEventListener {
     override fun onActivityResult(code: Int, result: Int, data: Intent?) {
         if (code == 1 && result == RESULT_OK) {
             file = data?.data
-            file?.let { status.text = "الملف: " + fileName(it) }
-        }
-    }
-
-    private val sensors by lazy { getSystemService(SENSOR_SERVICE) as SensorManager }
-    override fun onResume() {
-        super.onResume()
-        sensors.getDefaultSensor(Sensor.TYPE_LINEAR_ACCELERATION)?.let {
-            sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME)
-        }
-    }
-    override fun onPause() { super.onPause(); sensors.unregisterListener(this) }
-    override fun onSensorChanged(e: SensorEvent) {
-        val (x, y, z) = e.values
-        val now = SystemClock.elapsedRealtime()
-        if (sqrt(x * x + y * y + z * z) > 6 && now - myBump > 1500) {
-            myBump = now
-            names.keys.toList().forEach { send(it, "B"); checkBump(it) }
-        }
-    }
-    override fun onAccuracyChanged(s: Sensor?, a: Int) {}
-
-    private fun toast(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
-
-    override fun onDestroy() {
-        client.stopAllEndpoints(); client.stopAdvertising(); client.stopDiscovery()
-        super.onDestroy()
-    }
-}
+            file?.let { status.text = "الملف: " + fileName(it)
